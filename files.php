@@ -21,10 +21,11 @@ if (isset($_POST["upload"])) {
 
     if (!in_array($file_ext, $allowed)) {
         $message = "อนุญาตเฉพาะ PDF";
-    } elseif ($file_size > 2 * 1024 * 1024) {
-        $message = "ไฟล์ต้องไม่เกิน 2MB";
+    } elseif ($file_size > 30 * 1024 * 1024) {
+        $message = "ไฟล์ต้องไม่เกิน 30MB";
     } else {
-        $new_name = uniqid("PDF_", true) . "." . $file_ext;
+        $safe_name = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($file_name));
+        $new_name = file_exists("files/" . $safe_name) ? uniqid() . "_" . $safe_name : $safe_name;
         $upload_path = "files/" . $new_name;
 
         if (move_uploaded_file($file_tmp, $upload_path)) {
@@ -62,7 +63,7 @@ include 'navbar.php';
 
 <form method="post" enctype="multipart/form-data">
     <input type="file" name="files" required>
-    <button type="submit" name="upload" class="btn">Upload PDF</button>
+    <button type="submit" name="upload">Upload PDF</button>
 </form>
 
 <p><?php echo $message; ?></p>
